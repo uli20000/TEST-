@@ -29,7 +29,7 @@
   if(new URL(url).hostname==='qhztjliketfujfiwemxh.supabase.co')throw new Error('997包含共用正式資料，禁止測試連線');
   const client=root.supabase.createClient(url,key,{db:{schema:c.schema},auth:{storageKey:'center-'+c.center+'-'+c.environment+'-'+c.schema, persistSession:true}});
   const allowTestScoreStorage=c.environment==='test'&&c.center==='995'&&c.schema==='shared_test_995'
-   &&url==='https://vsezvxjuwwprvjxoeavl.supabase.co';
+   &&url==='https://gjzpgudjfwotbyyxvmhd.supabase.co';
   const denied=async()=>({data:null,error:{message:'測試版禁止使用正式Storage、Edge Functions或跨schema操作。'}});
   const safeAuth=new Proxy(client.auth,{get(target,prop){if(prop==='signOut')return ()=>target.signOut({scope:'local'});const value=Reflect.get(target,prop);return typeof value==='function'?value.bind(target):value;}});
   return new Proxy(client,{get(target,prop){

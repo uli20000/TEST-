@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.ScoreRevisionUpload=api;})(typeof globalThis==='undefined'?this:globalThis,root=>{
  'use strict';
  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
- const BASE='https://vsezvxjuwwprvjxoeavl.supabase.co';
+ const BASE='https://gjzpgudjfwotbyyxvmhd.supabase.co';
  function create({enabled=false,readCurrent,upload,publish,identity,uuid=()=>root.crypto.randomUUID()}={}){
   let attempt=null,busy=false;
   function fail(message){throw Error(message);}

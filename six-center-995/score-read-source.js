@@ -1,7 +1,7 @@
 /* Feature-gated TEST-only revision reader. No production fallback on failure. */
 (function(root,factory){const api=factory(root,typeof module==='object'&&module.exports?require('./score-revision-reader.js'):root.ScoreRevisionReader);if(typeof module==='object'&&module.exports)module.exports=api;else root.ScoreReadSource=api;})(typeof globalThis==='undefined'?this:globalThis,(root,R)=>{
  'use strict';
- const URL='https://vsezvxjuwwprvjxoeavl.supabase.co';
+ const URL='https://gjzpgudjfwotbyyxvmhd.supabase.co';
  function enabled(config=root.CENTER_CONFIG){return config?.features?.scoreRevisions===true;}
  function create({config,db,fetchImpl=root.fetch}={}){
   return {async load(start,end){
