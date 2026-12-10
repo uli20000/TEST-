@@ -452,6 +452,16 @@
       A項根源:x.a_reply?.root_cause||'',A項行動:x.a_reply?.action_plan||'',回應數:x.response_count??'',問卷OSAT:x.osat_survey??'','1SAT':x.score_1sat??'',外送平台OSAT:x.osat_delivery??'',
       餐點正確性:x.score_accuracy??'',服務:x.score_service??'',服務速度:x.score_speed??'',餐點好吃度:x.score_food??'',評級:x.source_type==='GES_COMMENT'?x.feedback_kind||'':'',意見分類:x.source_type==='GES_COMMENT'&&window.GesComments?GesComments.tagText(x.content):''});
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(feedbackRows.map(exportFeedback)),'0800_4128_GES資料');}
+  // 原「報表匯出」頁的劃線簽名、天氣分頁併入完整成績 Excel（2026-12-10）；讀取失敗只在分頁內寫原因，不擋其他分頁
+  async function appendLineWeatherSheets(wb,r){
+    const end=[r.end,today()].sort()[0];
+    let line;try{const rows=[];for(let o=0;;o+=1000){const x=await db.from('t995_line_signature_records').select('*').gte('record_date',r.start).lte('record_date',end).order('record_date').range(o,o+999);if(x.error)throw x.error;rows.push(...(x.data||[]));if(!x.data||x.data.length<1000)break;}
+      line=S.lineExport(state.stores,M.scopeData?M.scopeData({line:rows}).line:rows,r.start,end,today());}catch(e){line=[{日期:'讀取失敗：'+(e.message||e)}];}
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(line.length?line:[{日期:'這段期間沒有劃線簽名資料'}]),'劃線簽名');
+    let weatherError='';try{await weatherForRange({start:r.start,end});}catch(e){weatherError=e.message||String(e);}
+    const weather=S.dates(r.start,end).flatMap(date=>(M.BUSINESS.weatherCities||[]).map(city=>{const x=weatherRow(date,city);return {日期:date,城市:city,測站:x?.station_name||'',測站代碼:x?.station_id||'',平均氣溫:x?.temperature??null,降雨毫米:x?.precipitation??null,微量降雨:x?.trace?'是':'否',觀測狀態:x?.status||(weatherError?'讀取失敗：'+weatherError:'unavailable'),來源:'https://codis.cwa.gov.tw/StationData',查詢時間:state.weather.get(date.slice(0,7))?.fetched_at||''};}));
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(weather.length?weather:[{日期:'這段期間沒有天氣資料'}]),'天氣');
+  }
   function appendRestaurantScores(wb,data,rows,r){
     const sales=storeSalesRows(data,r,salesFor(data,r));
     const byName=new Map(sales.map(x=>[M.clean(x.name),x]));
@@ -670,7 +680,7 @@
     else {const rows=(data.feedback||[]),count=source=>rows.filter(x=>x.source_type===source).length;body='<h3>抱怨來源與缺項</h3>'+table(['來源','本期已讀取紀錄','狀態'],[['0800',count('0800'),count('0800')?'已讀取；完整度待確認':'無匯入紀錄，非確認零件'],['4128',count('4128'),count('4128')?'另列，不併入0800':'無匯入紀錄，非確認零件']])+'<p>0800／千單＝本期0800筆數÷本期有效TC×1000；來源或成績日不完整時不做表現判定。錯餐、漏給、延誤、無法配送與提早送達需依原始內容分開查核；尚未完成跨來源訂單配對與責任認定。</p>';}
     return '<section class="analysis-panel evidence">'+body+'</section><details class="analysis-panel"><summary>資料覆蓋與缺項清單</summary>'+table(['欄位','有資料／配對筆數','總筆數','限制'],checks)+'<p>分析來源：DMS BY ORDER／BY DATE、Power BI 去年TC、營運工時、等餐登記、0800／4128／GES。原始訂單與來源列由既有明細查核。</p></details>';
   }
-  function renderTrackingExport(data,r){
+  async function renderTrackingExport(data,r){
     const wb=XLSX.utils.book_new(),t=trackingStats(data,r),prov=provisionalIn(t,r);
     const scores=t.values.map(([name,value,type])=>({
       指標:name,數值:value,型態:type,開始:r.start,結束:r.end,有效成績日:t.scoreDates.length,截止:t.scoreDates.at(-1)||'',
@@ -695,6 +705,7 @@
     document.querySelectorAll('#metricContent table').forEach((table,index)=>{
       XLSX.utils.book_append_sheet(wb,XLSX.utils.table_to_sheet(table),'畫面分析'+(index+1));
     });
+    await appendLineWeatherSheets(wb,r);
     XLSX.writeFile(wb,'T995_完整成績_'+({day:'日報',week:'週報',month:'月報'}[state.period]||'')+'_'+r.start+'.xlsx');
   }
   // 單量（TC）相關指標：Power BI 為準，尚未上傳 Power BI 的日期用 DMS 暫估
@@ -1539,7 +1550,7 @@
         try{
           if(k==='close'){closeExportMenu();return;}
           if(k==='pdf'){closeExportMenu();setTimeout(()=>window.print(),50);return;}
-          if(k==='full'){closeExportMenu();state.fullExport?.();return;}
+          if(k==='full'){closeExportMenu();Promise.resolve(state.fullExport?.()).catch(error=>alert('匯出失敗：'+(error.message||error)));return;}
           if(k==='excel')msg.textContent=exportExcel();
           if(k==='word')msg.textContent=exportWord();
           if(k==='copy'){await navigator.clipboard.writeText(exportText());msg.textContent='已複製文字，可以貼到 LINE';}

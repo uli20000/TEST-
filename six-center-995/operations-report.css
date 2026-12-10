@@ -483,3 +483,14 @@ html[data-display-mode="dark"] .ops-exclude-switch{background:#22262b;border-col
 html[data-display-mode="dark"] .ops-exclude-switch:has(input:checked){background:#3a2e1a;border-color:#8a6420}
 html[data-display-mode="dark"] .ops-exclude-switch input:checked~.ops-sw-text .ops-sw-on{color:#f0b866}
 .ops-exclude-switch .ops-sw-text{text-align:left}
+/* 月份連結移到等餐紀錄頁（2026-12-10）：‹ 月份 › 切換＋產生連結，置中一行 */
+#opsDelayPanel .ops-month-link{margin-top:20px;padding:12px;border:1px solid var(--line);border-radius:12px;text-align:center}
+#opsDelayPanel .ops-month-link h3{margin:0 0 8px;text-align:center;font-size:17px}
+#opsDelayPanel .ops-month-link-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
+#opsDelayPanel .ops-month-link-row .action-btn{width:auto;min-width:0;min-height:40px;margin:0;padding:6px 14px;white-space:nowrap}
+#opsDelayPanel .ops-month-link-row strong{min-width:7.5em;font-size:17px;white-space:nowrap}
+#opsDelayPanel .ops-month-link .ops-message:empty{display:none}
+#opsDelayPanel .ops-link-result[hidden]{display:none!important}
+#opsDelayPanel .ops-link-result{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#opsDelayPanel .ops-link-result input{flex:1;min-width:0;max-width:480px}
+@media(max-width:600px){#opsDelayPanel .ops-month-link-row{gap:5px}#opsDelayPanel .ops-month-link-row .action-btn{padding:6px 9px;font-size:14px}#opsDelayPanel .ops-month-link-row strong{min-width:6.5em;font-size:15px}}

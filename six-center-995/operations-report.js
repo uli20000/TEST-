@@ -316,7 +316,7 @@
   }
   window.opsFindRestaurant=findRestaurant;
   for(const id of ['opsDelayStore','opsLineStore'])E(id).oninput=async()=>{if(id==='opsLineStore'){opsSetToggle('opsLineMark',false);opsSetToggle('opsSignMark',false);}try{const store=await findRestaurant(id);if(store&&id==='opsLineStore')await fillLineState(store.store_code);}catch(e){E(id+'Name').textContent=e.message;}};
-  E('opsExportSelected').onclick=()=>exportCombined(period());
+  if(E('opsExportSelected'))E('opsExportSelected').onclick=()=>exportCombined(period());
   window.opsLoadDailyAnalytics=()=>{state.context='scores';invalidate();return refresh(true);};
   // 成績或 TC 匯入後清掉總覽的月／日快取，回總覽時重讀
   function invalidate(){state.gen=(state.gen||0)+1;state.monthCache.clear();state.dayCache.clear();state.monthLoads.clear();}
