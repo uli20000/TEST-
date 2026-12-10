@@ -89,21 +89,27 @@
     const revisionReport=revisionSnapshot?window.ScoreReadSource.within(revisionSnapshot,r.start,r.end):null;
     // 同一月份的參考資料（區域對照、去年歷史）整個頁面只讀一次；重新整理時重讀
     const referenceLoads=state.referenceLoads||(state.referenceLoads=new Map());
+    const reference=month=>{const key=String(month).slice(0,7);if(!referenceLoads.has(key))referenceLoads.set(key,Promise.resolve(db.rpc('t995_get_operations_reference',{p_month:key+'-01'})).then(x=>{if(x.error)referenceLoads.delete(key);return x;},e=>{referenceLoads.delete(key);throw e;}));return referenceLoads.get(key);};
+    // 預估模組讀同一支參考資料時也走上面的快取（其他查詢照原樣送出）
+    const forecastDb={rpc:(name,args)=>name==='t995_get_operations_reference'&&args?.p_month?reference(args.p_month):db.rpc(name,args),from:(...a)=>db.from(...a),functions:db.functions,auth:db.auth};
+    // 成績批次一回來就開始讀成績明細，不等其他查詢
+    const batchesLoad=revisionReport?Promise.resolve(revisionReport.batches):paged('t995_score_import_batches','id,report_date,report_type,imported_at,row_count',q=>q.gte('report_date',r.start).lte('report_date',r.end),'report_date');
+    const rowsLoad=revisionReport?null:batchesLoad.then(raw=>{const list=M.latestBatches(raw);return list.length?fetchRows(orderOnly?list.filter(b=>b.report_type==='ByOrder'):list):[];});rowsLoad?.catch(()=>{});
     const [rawBatches,monthReports,references,delays,campaigns,feedbackDaily,feedbackPeriod,weeklyNotesResult,powerbiData]=await Promise.all([
-      revisionReport?Promise.resolve(revisionReport.batches):paged('t995_score_import_batches','id,report_date,report_type,imported_at,row_count',q=>q.gte('report_date',r.start).lte('report_date',r.end),'report_date'),
+      batchesLoad,
       db.from('t995_operations_daily_reports').select('*').gte('record_date',monthRange.start).lte('record_date',r.end).order('record_date'),
-      Promise.all(months.map(m=>referenceLoads.get(m)||referenceLoads.set(m,Promise.resolve(db.rpc('t995_get_operations_reference',{p_month:m})).then(x=>{if(x.error)referenceLoads.delete(m);return x;},e=>{referenceLoads.delete(m);throw e;})).get(m))),
+      Promise.all(months.map(reference)),
       paged('t995_delay_orders','record_date,store_code,restaurant_name,order_number,status,reason,responded_at,created_at',q=>q.gte('record_date',r.start).lte('record_date',r.end),'record_date'),
       db.from('t995_operations_coupon_campaigns').select('*').lte('active_from',r.end).gte('active_to',r.start).order('active_from'),
       paged('t995_feedback_import_rows','*',q=>q.in('source_type',['0800','4128','GES_COMMENT']).gte('record_date',r.start).lte('record_date',r.end),'record_date'),
       ['week','month'].includes(period)?paged('t995_feedback_import_rows','*',q=>q.eq('source_type','GES').lte('period_start',r.end).gte('period_end',r.start),'restaurant_name'):Promise.resolve([]),
       db.from('t995_weekly_metric_action_notes').select('*').gte('week_start',M.addDays(firstWeek,-7)).lte('week_start',lastWeek).order('week_start').order('metric_key'),
-      window.OpsForecast.load(db,r.start,r.end,revisionSnapshot?{scoreBatches:revisionSnapshot.batches}:{})
+      window.OpsForecast.load(forecastDb,r.start,r.end,revisionSnapshot?{scoreBatches:revisionSnapshot.batches}:{})
     ]);
     await attachAReplies(feedbackDaily||[]);
     // 本期每日紀錄是「月初～期末」那次查詢的子集合，直接篩出，不另外再查一次
     if(monthReports.error)throw monthReports.error;const reports={data:(monthReports.data||[]).filter(x=>x.record_date>=r.start&&x.record_date<=r.end)};if(campaigns.error)throw campaigns.error;if(weeklyNotesResult.error)throw weeklyNotesResult.error;for(const x of references)if(x.error)throw x.error;
-    const batches=M.latestBatches(rawBatches),rows=revisionReport?revisionReport.rows:batches.length?await fetchRows(orderOnly?batches.filter(b=>b.report_type==='ByOrder'):batches):[],refs=references.map(x=>x.data||{});
+    const batches=M.latestBatches(rawBatches),rows=revisionReport?revisionReport.rows:await rowsLoad,refs=references.map(x=>x.data||{});
     const mapping=[...new Map(refs.flatMap(x=>x.mapping||[]).map(x=>[M.clean(x.restaurant_name),x])).values()],history=refs.flatMap(x=>x.history||[]);
     const data=M.scopeData({rows,batches,powerbiData,reports:reports.data||[],monthReports:monthReports.data||[],history,mapping,delays:delays||[],campaigns:campaigns.data||[],feedback:[...(feedbackDaily||[]),...(feedbackPeriod||[])],weeklyNotes:weeklyNotesResult.data||[]});const stamps=state.cacheStamps||(state.cacheStamps=new Map());if((stamps.get(key)||0)<stamp){stamps.set(key,stamp);state.cache.set(key,data);}return data;
   }
