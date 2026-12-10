@@ -343,3 +343,8 @@ html[data-display-mode="dark"] .ops-exclude-switch input:checked~.ops-sw-text .o
 #opsDelayPanel .ops-link-result{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
 #opsDelayPanel .ops-link-result input{flex:1;min-width:0;max-width:480px}
 @media(max-width:600px){#opsDelayPanel .ops-month-link-row{gap:5px}#opsDelayPanel .ops-month-link-row .action-btn{padding:6px 9px;font-size:14px}#opsDelayPanel .ops-month-link-row strong{min-width:6.5em;font-size:15px}}
+
+/* 每日工時頁只留區域＋總工時（2026-12-10） */
+.ops-area-table.ops-hours-only{max-width:520px;margin:0 auto;table-layout:auto}
+.ops-area-table.ops-hours-only th,.ops-area-table.ops-hours-only td{width:50%!important;max-width:none}
+@media(max-width:600px){.ops-area-table.ops-hours-only tr{grid-template-columns:1fr!important}}

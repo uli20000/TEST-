@@ -101,16 +101,15 @@
   function valueInput(area,date,value){return '<input class="ops-area-hour" type="number" min="0" max="9999" step="0.25" inputmode="decimal" data-area="'+area+'" data-date="'+date+'" value="'+(value===null?'':value)+'" aria-label="'+escape(labels.get(area))+'總工時">';}
   function renderScores(date,v){
     const p=period(),day=v.days.get(date),isDay=p==='day',s=v.summary;
-    E('opsPeriodLabel').textContent='區域成績　'+periodTitle(date,p);
+    E('opsPeriodLabel').textContent='工時　'+periodTitle(date,p);
     // 只顯示所選這天 ByDate／ByOrder 有沒有匯入（上傳統一在左下角「檔案上傳」）
     E('opsFileStatus').innerHTML='<div class="ops-import-line"><b>'+date+' 匯入</b>'+['ByDate','ByOrder'].map(type=>{const b=state.cache.batches.some(x=>x.report_date===date&&x.report_type===type);return '<span class="ops-import-chip '+(b?'ok':'no')+'">'+type+' '+(b?'✓ 已匯入':'尚未匯入')+'</span>';}).join('')+'</div>';
     const areaRows=[...M.areasForDate(S.range(date,p).start),...(v.areas.has('?')?[['?','未分類']]:[])];
-    const hasScores=[...v.days.values()].some(d=>d.areaTcSource);
-    const cells=x=>'<td data-label="TC">'+(hasScores?fmt(x.tc):'—')+'</td><td data-label="FA">'+(hasScores?fmt(x.fa):'—')+'</td><td data-label="第三方佔比">'+pct(x.faShare)+'</td><td data-label="D7">'+pct(x.d7)+'</td><td data-label="D25">'+pct(x.d25)+'</td>';
-    E('opsAnalysisTable').innerHTML='<table class="ops-area-table"><thead><tr><th>區域</th><th>TC</th><th>FA</th><th>第三方佔比</th><th>D7</th><th>D25</th><th>總工時</th></tr></thead><tbody>'+areaRows.map(([a,label])=>{const hours=isDay?M.number(day?.report?.area_hours?.[a]):v.hourTotals.get(a)?.count?v.hourTotals.get(a).hours:null;return '<tr><th>'+label+'</th>'+cells(v.areas.get(a))+'<td data-label="總工時">'+(isDay&&a!=='?'?valueInput(a,date,hours):fmt(hours,2))+'</td></tr>';}).join('')+'</tbody><tfoot><tr><th>合計</th>'+cells(s)+'<td data-label="總工時">'+fmt(s.totalHours,2)+'</td></tr></tfoot></table>';
+    // 每日工時頁只留工時輸入；TC、FA、D7、D25 等成績看總覽或分析儀表板（2026-12-10 收斂重複畫面）
+    E('opsAnalysisTable').innerHTML='<table class="ops-area-table ops-hours-only"><thead><tr><th>區域</th><th>總工時</th></tr></thead><tbody>'+areaRows.map(([a,label])=>{const hours=isDay?M.number(day?.report?.area_hours?.[a]):v.hourTotals.get(a)?.count?v.hourTotals.get(a).hours:null;return '<tr><th>'+label+'</th><td data-label="總工時">'+(isDay&&a!=='?'?valueInput(a,date,hours):fmt(hours,2))+'</td></tr>';}).join('')+'</tbody><tfoot><tr><th>合計</th><td data-label="總工時">'+fmt(s.totalHours,2)+'</td></tr></tfoot></table>';
     const report=day?.report;
     E('opsLaborAdjustments').innerHTML='<div class="ops-labor-grid"><label>合計總工時<output>'+fmt(s.totalHours,2)+'</output></label><label>調出工時'+(isDay?'<input id="opsTransferOut" type="number" min="0" max="9999" step="0.25" inputmode="decimal" value="'+(report?.transfer_out_hours??0)+'">':'<output>'+fmt(s.transferOut,2)+'</output>')+'</label><label>調入工時'+(isDay?'<input id="opsTransferIn" type="number" min="0" max="9999" step="0.25" inputmode="decimal" value="'+(report?.transfer_in_hours??0)+'">':'<output>'+fmt(s.transferIn,2)+'</output>')+'</label><label>實際工時<output>'+fmt(s.actualHours,2)+'</output></label></div>';
-    bindHours();renderMonthHours(date);renderDayList(S.range(date,p));periodRecords(date,p,v);
+    bindHours();renderMonthHours(date);periodRecords(date,p,v);
   }
   function acWaitData(records,r,v){
     records=M.centerDelayRows(records);
@@ -148,7 +147,7 @@
   }
   function render(){
     if(!state.cache)return;const d=selectedDate(),p=period(),v=model(d,p),messages=warnings(v,p==='day',d),target=E('opsReportWarnings');target.textContent=messages.join('；');target.hidden=!messages.length;
-    renderScores(d,v);renderWeather();
+    renderScores(d,v);
   }
   function monthHourRows(date,data=state.cache){
     const v=model(date,'month',data),rows=[['日期',...M.areasForDate(selectedDate()).map(([,n])=>n+'工時'),'合計總工時','調出工時','調入工時','實際工時']];
@@ -156,11 +155,6 @@
     rows.push(['月合計',...M.areasForDate(selectedDate()).map(([a])=>v.hourTotals.get(a).count?v.hourTotals.get(a).hours:null),v.summary.totalHours,v.summary.transferOut,v.summary.transferIn,v.summary.actualHours]);return rows;
   }
   function renderMonthHours(date){const rows=monthHourRows(date);E('opsMonthHours').innerHTML='<h3>'+date.slice(0,7)+' 各區工時</h3><div class="ops-table-wrap"><table class="ops-month-hours"><thead><tr>'+rows[0].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr><th>'+row[0]+'</th>'+row.slice(1).map(x=>'<td>'+fmt(x,2)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
-  function renderDayList(r){
-    const rows=S.dates(r.start,r.end).filter(date=>date<=opsToday()).map(date=>{const v=model(date,'day'),d=v.days.get(date),s=v.summary,active=d.tcComplete&&!d.scoreExcluded;return '<tr><th><button type="button" data-report-date="'+date+'">'+date.slice(5).replace('-','/')+'</button></th><td>'+(active?fmt(s.tc):'—')+'</td><td>'+(active?pct(s.sstg):'—')+'</td><td>'+(active?pct(s.tcAchievement):'—')+'</td><td>'+(!d.scoreExcluded?fmt(s.actualHours,2):'—')+'</td><td>'+(active?fmt(s.tplh,2):'—')+'</td><td>'+(active?pct(s.faShare):'—')+'</td><td>'+(!d.scoreExcluded?pct(s.d7):'—')+'</td><td>'+(!d.scoreExcluded?pct(s.d25):'—')+'</td><td>'+(d.scoreExcluded?'不計成績':d.types.size===2?'齊全':d.types.size?'缺一檔':'待匯入')+(d.report?.special_notes?'｜'+escape(d.report.special_notes):'')+'</td></tr>';});
-    E('opsDayList').innerHTML='<table class="ops-daily-table"><thead><tr><th>日期</th><th>TC</th><th>SSTG</th><th>預估達成率</th><th>實際工時</th><th>TPLH</th><th>FA佔比</th><th>D7</th><th>D25</th><th>成績檔</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
-    E('opsDayList').querySelectorAll('[data-report-date]').forEach(b=>b.onclick=()=>window.OpsDateControl.set(b.dataset.reportDate,'day'));
-  }
   function bindHours(){
     E('opsAnalysisTable').querySelectorAll('.ops-area-hour').forEach(input=>input.onchange=()=>{const hours=M.number(input.value);if(input.value!==''&&(hours===null||hours<0||hours>9999)){notify('工時請填入 0～9999');return;}queueSave({p_record_date:input.dataset.date,p_area_code:input.dataset.area,p_area_hours:hours});});
     for(const [id,param] of [['opsTransferOut','p_transfer_out'],['opsTransferIn','p_transfer_in']]){const input=E(id);if(input)input.onchange=()=>{const value=M.number(input.value)??0;if(value<0||value>9999){notify('調整工時請填入 0～9999');return;}queueSave({p_record_date:selectedDate(),[param]:value});};}
@@ -175,8 +169,7 @@
   async function loadRecords(r){const [delay,line]=await Promise.all([paged('t995_delay_orders','*',q=>q.gte('record_date',r.start).lte('record_date',r.end)),paged('t995_line_signature_records','*',q=>q.gte('record_date',r.start).lte('record_date',r.end))]);return M.scopeData({delay,line});}
   async function refresh(force=false){
     const id=++state.request,d=selectedDate(),r=S.range(d,period());notify('讀取中…');
-    const weatherWork=loadWeatherRange(r,force);/* 天氣和成績同時讀，不再等成績讀完才開始 */
-    try{const data=await loadRange(r,force);if(id!==state.request)return;state.cache=data;notify('');render();weatherWork.then(()=>{if(id===state.request)renderWeather();});}catch(e){if(id===state.request)notify(e.message);throw e;}
+    try{const data=await loadRange(r,force);if(id!==state.request)return;state.cache=data;notify('');render();}catch(e){if(id===state.request)notify(e.message);throw e;}
   }
   async function loadWeather(month,force=false){
     month=month.slice(0,7);if(state.weatherLoads.has(month))return state.weatherLoads.get(month);if(!force&&state.weather.has(month))return;
@@ -186,13 +179,6 @@
   function weatherRow(date,city){return state.weather.get(date.slice(0,7))?.rows?.find(x=>x.date===date&&x.city===city);}
   function weatherText(row){if(!row)return '尚無天氣資料';if(['pending','missing','unavailable'].includes(row.status))return {pending:'尚未公布',missing:'無觀測資料',unavailable:'連線暫時無法使用'}[row.status];return row.trace?'微量降雨':row.precipitation===null?'雨量缺值':row.precipitation>0?'有降雨':'未測得降雨';}
   const weatherValue=row=>{if(!row||!['observed','partial'].includes(row.status))return '';const values=[];if(row.temperature!==null)values.push('均溫 '+fmt(row.temperature,1)+' °C');if(row.trace)values.push('雨量 微量');else if(row.precipitation!==null)values.push('日雨量 '+fmt(row.precipitation,1)+' mm');return values.join(' ／ ');};
-  function renderWeather(){
-    const d=selectedDate(),p=period(),r=S.range(d,p),target=E('opsWeather'),months=S.months(r.start,r.end),hasData=months.some(m=>state.weather.has(m.slice(0,7)));
-    if(!hasData){target.textContent=months.map(m=>state.weatherError.get(m.slice(0,7))).find(Boolean)||'讀取中央氣象署觀測資料中…';return;}
-    if(p==='day')target.innerHTML='<div class="ops-weather-cards">'+M.BUSINESS.weatherCities.map(city=>{const row=weatherRow(d,city);return '<article class="ops-weather-card"><h4>'+city+'　'+d+'</h4><strong>'+weatherText(row)+'</strong><div>'+weatherValue(row)+'</div><span>'+(row?escape(row.station_name)+'站 '+row.station_id:'')+'</span></article>';}).join('')+'</div>';
-    else target.innerHTML='<div class="ops-table-wrap"><table class="ops-weather-table"><thead><tr><th>日期</th>'+M.BUSINESS.weatherCities.map(city=>'<th>'+escape(city)+'</th>').join('')+'</tr></thead><tbody>'+S.dates(r.start,r.end).filter(date=>date<=opsToday()).map(date=>'<tr><th>'+date.slice(5)+'</th>'+M.BUSINESS.weatherCities.map(city=>{const row=weatherRow(date,city);return '<td>'+weatherText(row)+'<br>'+weatherValue(row)+(row?'<br>'+escape(row.station_name)+'站 '+escape(row.station_id):'')+'</td>';}).join('')+'</tr>').join('')+'</tbody></table></div>';
-    target.insertAdjacentHTML('beforeend','<div class="ops-weather-source"><a href="https://codis.cwa.gov.tw/StationData" target="_blank" rel="noopener">中央氣象署 CODiS</a> · 日觀測於隔日中午前更新</div>');
-  }
   async function findRestaurant(inputId,chooseUnique=true){
     await loadDirectory();const input=E(inputId),code=input.value.trim().replace(/\D/g,'').slice(0,3),list=E(inputId+'Choices'),name=E(inputId+'Name');input.value=code;
     if(!code){name.textContent='';list.replaceChildren();return null;}
