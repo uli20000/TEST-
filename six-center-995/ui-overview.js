@@ -28,6 +28,8 @@
     {key:'tplh',label:'TPLH',fmt:v=>num(v,2),...goal('tplh',v=>num(v,1),min)}
   ];
   const shift=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
+  // 總覽 KPI 卡點了直接開儀表板對應分頁，並帶上總覽選的日期（2026-12-10）
+  const KPI_TAB={tc:'sstg',sstg:'sstg',d7:'d7',d25:'d7',faShare:'fa',tplh:'fa'};
   const sharedDate={key:'t995-shared-date-v1',get(){try{const x=JSON.parse(localStorage.getItem(this.key)||'null');if(x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&['day','week','month'].includes(x.period)&&Date.now()-x.at<43200000)return x;}catch(e){}return null;},set(date,period){try{localStorage.setItem(this.key,JSON.stringify({date,period,at:Date.now()}));}catch(e){}}};
   let date=opsToday(),req=0,period=sharedDate.get()?.period||'day';
   // A01：總覽跟營運、分析共用日／週／月與日期
@@ -62,7 +64,7 @@
       const scope=k.scope?'<small class="scope-note">'+k.scope+'</small>':'';
       const estimate=shown!=null&&(o.provisionalDays||[]).length&&TC_KPIS.has(k.key)?
         '<small class="scope-note" title="尚未上傳 Power BI，先用 DMS 單量，上傳後自動更新">暫估</small>':'';
-      return '<button type="button" class="uo-kpi '+cls+'" data-go="analysis"><span>'+k.label+scope+estimate+
+      return '<button type="button" class="uo-kpi '+cls+'" data-go="analysis" data-tab="'+(KPI_TAB[k.key]||'sstg')+'"><span>'+k.label+scope+estimate+
         '</span><b>'+(shown??'—')+'</b><em>'+esc(k.targetText(o.summary))+'</em></button>';
     }).join('');
   }
@@ -161,7 +163,7 @@
       if(id===req)E('uoStatus').textContent='';
     }catch(e){if(id===req)E('uoStatus').textContent='讀取失敗：'+(e.message||e);}
   }
-  page.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='analysis')location.href='analysis.html';else window.UiShell?.go(b.dataset.go);});
+  page.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='analysis'){sync();location.href='analysis.html'+(b.dataset.tab?'#tab='+b.dataset.tab+'&date='+date:'');}else window.UiShell?.go(b.dataset.go);});
 
   // 只在總覽模式顯示；每次切回總覽都重新載入
   let loaded=false;

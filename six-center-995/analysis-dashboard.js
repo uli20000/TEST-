@@ -871,7 +871,9 @@
     if(metric==='impact')return 'd7';
     return INSIGHT_TABS.has(metric)||Object.hasOwn(labels,metric)?metric:null;
   }
-  const hashMetric=()=>resolveMetric((location.hash.match(/^#tab=(\w+)$/)||[])[1]);
+  const hashMetric=()=>resolveMetric((location.hash.match(/^#tab=(\w+)(?:&date=\d{4}-\d{2}-\d{2})?$/)||[])[1]);
+  // 從總覽 KPI 卡點進來會帶 &date=，打開時看同一天／同一期（2026-12-10）
+  const hashDate=()=>{const d=(location.hash.match(/&date=(\d{4}-\d{2}-\d{2})$/)||[])[1];return d&&d<=today()?d:null;};
   state.impactMetric='d7';
   function acOfFor(date){const list=M.acAssignmentsForDate(date);return code=>list.find(a=>a.stores.includes(String(code)))?.name||null;}
   // 每日 × 餐廳格子：訂單來自成績 ByOrder（與 D7 頁同一套判讀），等餐筆數用等餐登記
@@ -1654,7 +1656,7 @@
       }
       state.userId=data.session.user?.id||null;
       const shared=sharedDate.get();
-      state.date=today();
+      state.date=hashDate()||today();
       if(shared)state.period=shared.period;
       state.metric=hashMetric()||resolveMetric(shared?.metric)||state.metric;
       if(state.metric==='weekly')state.period='week';
