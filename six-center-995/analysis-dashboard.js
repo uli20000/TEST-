@@ -34,12 +34,49 @@
     const rows=[];for(let offset=0;;offset+=1000){let q=filter(db.from(table).select(columns));if(order)q=q.order(order);if(table==='t995_score_import_rows')q=q.order('row_number');const result=await q.range(offset,offset+999);if(result.error)throw result.error;rows.push(...(result.data||[]));if(!result.data||result.data.length<1000)return rows;}
   }
   async function loadDirectory(){if(state.stores.length)return;const result=await db.from('t995_restaurants').select('store_code,restaurant_name').eq('enabled',true).order('store_code');if(result.error)throw result.error;state.stores=result.data||[];state.catalog=new Map(state.stores.map(x=>[x.store_code,x]));}
-  // 成績明細：每個匯入批次（id＋匯入時間）只下載一次，之後換週、換分頁直接重用；同時最多 6 個批次一起下載
-  const rowCache=new Map(),ROW_CACHE_MAX=400;
+  // 成績明細：每個匯入批次（id＋匯入時間）只下載一次，之後換週、換分頁直接重用。
+  // 小批次依 row_count 合併成一個請求（每包約 1,000 筆），大批次按頁並行；同時最多 8 個請求。
+  // 讀過的批次存在瀏覽器 IndexedDB（key 含網址、中心、登入者、批次 id、匯入時間；重匯後匯入時間不同自然失效），讀不到就走網路。
+  const rowCache=new Map(),rowLoads=new Map(),ROW_CACHE_MAX=400,ROW_PAGE=1000,ROW_PARALLEL=8;
+  const ROW_COLUMNS='batch_id,row_number,store_code,restaurant_name,order_number,payload';
+  const keyOf=b=>b.id+'|'+(b.imported_at||'');
+  const rowCountOf=b=>Number.isInteger(Number(b.row_count))&&Number(b.row_count)>=0?Number(b.row_count):null;
+  const RowStore={name:'t995-score-rows',version:1,store:'rows',max:240,db:null,
+    prefix(){const c=window.CENTER_CONFIG||{};return ['v1',c.supabaseUrl||'',c.center||'',state.userId||''].join('|')+'|';},
+    open(){if(this.db)return this.db;this.db=new Promise(resolve=>{try{if(!window.indexedDB||!state.userId)return resolve(null);const req=indexedDB.open(this.name,this.version);req.onupgradeneeded=()=>{const d=req.result;if(d.objectStoreNames.contains(this.store))d.deleteObjectStore(this.store);d.createObjectStore(this.store,{keyPath:'key'}).createIndex('at','at');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null);req.onblocked=()=>resolve(null);setTimeout(()=>resolve(null),3000);}catch(e){resolve(null);}});return this.db;},
+    async get(batches){const out=new Map();try{const d=await this.open();if(!d||!batches.length)return out;const prefix=this.prefix();await new Promise(resolve=>{const tx=d.transaction(this.store,'readonly'),os=tx.objectStore(this.store);for(const b of batches){const r=os.get(prefix+keyOf(b));r.onsuccess=()=>{const v=r.result,n=rowCountOf(b);if(v&&Array.isArray(v.rows)&&(n===null||v.rows.length===n))out.set(keyOf(b),v.rows);};}tx.oncomplete=resolve;tx.onerror=resolve;tx.onabort=resolve;});}catch(e){out.clear();}return out;},
+    async put(entries){try{const d=await this.open();if(!d||!entries.length)return;const prefix=this.prefix(),at=Date.now();await new Promise(resolve=>{const tx=d.transaction(this.store,'readwrite'),os=tx.objectStore(this.store);for(const [key,rows] of entries)os.put({key:prefix+key,at,rows});tx.oncomplete=resolve;tx.onerror=resolve;tx.onabort=resolve;});await this.prune(d);}catch(e){}},
+    async prune(d){try{await new Promise(resolve=>{const tx=d.transaction(this.store,'readwrite'),os=tx.objectStore(this.store),count=os.count();count.onsuccess=()=>{let extra=count.result-this.max;if(extra<=0)return;const cursor=os.index('at').openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c||extra<=0)return;c.delete();extra--;c.continue();};};tx.oncomplete=resolve;tx.onerror=resolve;tx.onabort=resolve;});}catch(e){}}
+  };
+  async function runLimited(tasks,limit){let next=0;const worker=async()=>{while(next<tasks.length){const task=tasks[next++];await task();}};await Promise.all(Array.from({length:Math.min(limit,tasks.length)},worker));}
+  async function downloadRows(batches){
+    const byBatch=new Map(batches.map(b=>[b.id,[]])),tasks=[],small=[],large=[];
+    for(const b of batches){const n=rowCountOf(b);if(n!==null&&n<ROW_PAGE)small.push(b);else large.push(b);}
+    // 小批次：依 row_count 打包（一包最多 999 筆），一包一個 in(batch_id) 請求；萬一實際滿 1,000 筆，paged 會接著讀下一頁
+    let group=[],size=0;const groups=[];for(const b of small){const n=rowCountOf(b);if(group.length&&size+n>=ROW_PAGE){groups.push(group);group=[];size=0;}group.push(b);size+=n;}if(group.length)groups.push(group);
+    for(const g of groups)tasks.push(async()=>{const ids=g.map(b=>b.id),rows=ids.length===1?await paged('t995_score_import_rows',ROW_COLUMNS,q=>q.eq('batch_id',ids[0]),'batch_id'):await paged('t995_score_import_rows',ROW_COLUMNS,q=>q.in('batch_id',ids),'batch_id');for(const row of rows)byBatch.get(row.batch_id)?.push(row);});
+    // 大批次：依 row_count 先並行讀各頁；最後一頁滿 1,000 筆（筆數比 row_count 多）就接著往下讀
+    for(const b of large){const n=rowCountOf(b);if(n===null){tasks.push(async()=>{byBatch.set(b.id,await paged('t995_score_import_rows',ROW_COLUMNS,q=>q.eq('batch_id',b.id),'batch_id'));});continue;}
+      const pages=Math.max(1,Math.ceil(n/ROW_PAGE)),parts=new Array(pages);const read=async offset=>{const r=await db.from('t995_score_import_rows').select(ROW_COLUMNS).eq('batch_id',b.id).order('batch_id').order('row_number').range(offset,offset+ROW_PAGE-1);if(r.error)throw r.error;return r.data||[];};
+      const done=[];for(let i=0;i<pages;i++)tasks.push(async()=>{parts[i]=await read(i*ROW_PAGE);done.push(i);if(done.length===pages){let tail=parts[pages-1],offset=pages*ROW_PAGE;while(tail.length===ROW_PAGE){tail=await read(offset);parts.push(tail);offset+=ROW_PAGE;}byBatch.set(b.id,parts.flat());}});
+    }
+    await runLimited(tasks,ROW_PARALLEL);
+    return byBatch;
+  }
   async function fetchRows(batches){
-    const keyOf=b=>b.id+'|'+(b.imported_at||''),todo=batches.filter(b=>!rowCache.has(keyOf(b)));let next=0;
-    const worker=async()=>{while(next<todo.length){const b=todo[next++];const rows=await paged('t995_score_import_rows','batch_id,row_number,store_code,restaurant_name,order_number,payload',q=>q.eq('batch_id',b.id),'batch_id');rowCache.set(keyOf(b),rows);}};
-    await Promise.all(Array.from({length:Math.min(6,todo.length)},worker));
+    const missing=[...new Map(batches.filter(b=>!rowCache.has(keyOf(b))&&!rowLoads.has(keyOf(b))).map(b=>[keyOf(b),b])).values()];
+    if(missing.length){
+      const work=(async()=>{
+        const stored=await RowStore.get(missing);for(const [key,rows] of stored)rowCache.set(key,rows);
+        const todo=missing.filter(b=>!stored.has(keyOf(b)));if(!todo.length)return;
+        const byBatch=await downloadRows(todo),save=[];
+        for(const b of todo){const rows=byBatch.get(b.id)||[];rowCache.set(keyOf(b),rows);const n=rowCountOf(b);if(b.imported_at&&n!==null&&rows.length===n)save.push([keyOf(b),rows]);}
+        RowStore.put(save);
+      })();
+      for(const b of missing)rowLoads.set(keyOf(b),work);
+      try{await work;}finally{for(const b of missing)if(rowLoads.get(keyOf(b))===work)rowLoads.delete(keyOf(b));}
+    }
+    await Promise.all([...new Set(batches.map(b=>rowLoads.get(keyOf(b))).filter(Boolean))]);
     while(rowCache.size>ROW_CACHE_MAX)rowCache.delete(rowCache.keys().next().value);
     return batches.flatMap(b=>rowCache.get(keyOf(b))||[]);
   }
@@ -50,11 +87,12 @@
     const firstWeek=fullWeek(r.start).start,lastWeek=fullWeek(r.end).start;
     const revisionSnapshot=await window.ScoreReadSource.load(db,window.OpsForecast.sampleStart(r.start),r.end);
     const revisionReport=revisionSnapshot?window.ScoreReadSource.within(revisionSnapshot,r.start,r.end):null;
-    const [rawBatches,reports,monthReports,references,delays,campaigns,feedbackDaily,feedbackPeriod,weeklyNotesResult,powerbiData]=await Promise.all([
+    // 同一月份的參考資料（區域對照、去年歷史）整個頁面只讀一次；重新整理時重讀
+    const referenceLoads=state.referenceLoads||(state.referenceLoads=new Map());
+    const [rawBatches,monthReports,references,delays,campaigns,feedbackDaily,feedbackPeriod,weeklyNotesResult,powerbiData]=await Promise.all([
       revisionReport?Promise.resolve(revisionReport.batches):paged('t995_score_import_batches','id,report_date,report_type,imported_at,row_count',q=>q.gte('report_date',r.start).lte('report_date',r.end),'report_date'),
-      db.from('t995_operations_daily_reports').select('*').gte('record_date',r.start).lte('record_date',r.end).order('record_date'),
       db.from('t995_operations_daily_reports').select('*').gte('record_date',monthRange.start).lte('record_date',r.end).order('record_date'),
-      Promise.all(months.map(m=>db.rpc('t995_get_operations_reference',{p_month:m}))),
+      Promise.all(months.map(m=>referenceLoads.get(m)||referenceLoads.set(m,Promise.resolve(db.rpc('t995_get_operations_reference',{p_month:m})).then(x=>{if(x.error)referenceLoads.delete(m);return x;},e=>{referenceLoads.delete(m);throw e;})).get(m))),
       paged('t995_delay_orders','record_date,store_code,restaurant_name,order_number,status,reason,responded_at,created_at',q=>q.gte('record_date',r.start).lte('record_date',r.end),'record_date'),
       db.from('t995_operations_coupon_campaigns').select('*').lte('active_from',r.end).gte('active_to',r.start).order('active_from'),
       paged('t995_feedback_import_rows','*',q=>q.in('source_type',['0800','4128','GES_COMMENT']).gte('record_date',r.start).lte('record_date',r.end),'record_date'),
@@ -63,7 +101,8 @@
       window.OpsForecast.load(db,r.start,r.end,revisionSnapshot?{scoreBatches:revisionSnapshot.batches}:{})
     ]);
     await attachAReplies(feedbackDaily||[]);
-    if(reports.error)throw reports.error;if(monthReports.error)throw monthReports.error;if(campaigns.error)throw campaigns.error;if(weeklyNotesResult.error)throw weeklyNotesResult.error;for(const x of references)if(x.error)throw x.error;
+    // 本期每日紀錄是「月初～期末」那次查詢的子集合，直接篩出，不另外再查一次
+    if(monthReports.error)throw monthReports.error;const reports={data:(monthReports.data||[]).filter(x=>x.record_date>=r.start&&x.record_date<=r.end)};if(campaigns.error)throw campaigns.error;if(weeklyNotesResult.error)throw weeklyNotesResult.error;for(const x of references)if(x.error)throw x.error;
     const batches=M.latestBatches(rawBatches),rows=revisionReport?revisionReport.rows:batches.length?await fetchRows(orderOnly?batches.filter(b=>b.report_type==='ByOrder'):batches):[],refs=references.map(x=>x.data||{});
     const mapping=[...new Map(refs.flatMap(x=>x.mapping||[]).map(x=>[M.clean(x.restaurant_name),x])).values()],history=refs.flatMap(x=>x.history||[]);
     const data=M.scopeData({rows,batches,powerbiData,reports:reports.data||[],monthReports:monthReports.data||[],history,mapping,delays:delays||[],campaigns:campaigns.data||[],feedback:[...(feedbackDaily||[]),...(feedbackPeriod||[])],weeklyNotes:weeklyNotesResult.data||[]});const stamps=state.cacheStamps||(state.cacheStamps=new Map());if((stamps.get(key)||0)<stamp){stamps.set(key,stamp);state.cache.set(key,data);}return data;
@@ -1551,7 +1590,7 @@
   });
   async function loadReport(force=false){
     sharedDate.set(state.date,state.period);
-    const id=++state.request,r=range();
+    const id=++state.request,r=range();if(force)state.referenceLoads=null;
     renderChoices();
     $('report').classList.add('hidden');$('metricTabs').classList.add('hidden');$('refresh').disabled=true;
     state.fullExport=null;$('export').disabled=true;state.comparePending=false;state.weatherLoading=false;$('exportSheet')?.classList.add('hidden');
@@ -1607,6 +1646,7 @@
         $('authMessage').innerHTML='請先登入營運後台，再開啟分析儀表板。<br><a href="admin.html">前往登入</a>';
         return;
       }
+      state.userId=data.session.user?.id||null;
       const shared=sharedDate.get();
       state.date=today();
       if(shared)state.period=shared.period;
