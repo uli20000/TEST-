@@ -1515,7 +1515,7 @@
       '<section class="analysis-panel"><h3>派單時間｜時段</h3>'+slotHtml+(dp.noHour?'<p class="ins-foot">'+fmt(dp.noHour)+' 張沒有落單時間，不分時段。</p>':'')+''+'<p class="ins-foot ins-explain">只算外送時段 '+escape(dh.start)+'–'+escape(dh.end)+(outside?'（時段外 '+fmt(outside)+' 單未列入）':'')+'。</p></section></div>';
     return '<p class="ins-lead">指休排的人力、實際工時、單量和 TPLH 並排，找出人排太多或太少的日子；下方看派單時間。</p>'+staffing+dispatchHtml;
   }
-  // ===== 儀表板 v2｜E2 匯出選單：PDF（列印）、Word、本頁數字 Excel、複製文字。內容取自目前畫面，缺資料一樣是「—」 =====
+  // ===== 儀表板 v2｜E2 匯出選單：PDF（列印）、複製文字、完整成績 Excel（2026-12-10 拿掉 Word、本頁數字 Excel）。內容取自目前畫面，缺資料一樣是「—」 =====
   function exportTitle(){const t=$('metricTitle')?.textContent||'分析儀表板',w=state.metric==='weekly'&&$('metricContent').querySelector('.wk-doc h2');return w?w.textContent:(M.BUSINESS.centerName?'T'+M.BUSINESS.center+' ':'')+t+'｜'+($('metricSubtitle')?.textContent||'');}
   // 目前畫面的乾淨副本：去掉按鈕與表單外框，文字框換成填寫內容
   function exportClone(){
@@ -1534,15 +1534,6 @@
     const walk=node=>{for(const el of node.children){if(el.matches('table')){out.push(I.tableText(cellRows(el)));continue;}if(el.matches('h2,h3,h4')){out.push('','【'+el.textContent.trim()+'】');continue;}if(el.matches('p,li,.ins-how,.dr-crumbs,.empty')){const t=el.textContent.replace(/\s+/g,' ').trim();if(t)out.push(t);continue;}walk(el);}};
     walk(clone);return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
   }
-  function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
-  const fileBase=()=>exportTitle().replace(/[\\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
-  function exportExcel(){
-    const tables=[...$('metricContent').querySelectorAll('table')];if(!tables.length)return '這一頁沒有表格可匯出，請改用「完整成績 Excel」。';
-    const names=I.sheetNames(tables.map(t=>t.closest('section')?.querySelector('h3')?.textContent||$('metricTitle').textContent)),wb=XLSX.utils.book_new();
-    tables.forEach((t,i)=>{const c=t.cloneNode(true);c.querySelectorAll('button.dr-row').forEach(b=>b.replaceWith(document.createTextNode(b.textContent)));c.querySelectorAll('button').forEach(b=>b.remove());XLSX.utils.book_append_sheet(wb,XLSX.utils.table_to_sheet(c,{raw:true}),names[i]);});
-    XLSX.writeFile(wb,fileBase()+'.xlsx');return '已下載 Excel（'+tables.length+' 張表）';
-  }
-  function exportWord(){const html=I.wordDoc(exportTitle(),exportClone().innerHTML);download(fileBase()+'.doc',new Blob(['﻿',html],{type:'application/msword'}));return '已下載 Word 檔';}
   function openExportMenu(){
     let sheet=$('exportSheet');
     if(!sheet){
@@ -1557,15 +1548,13 @@
           if(k==='close'){closeExportMenu();return;}
           if(k==='pdf'){closeExportMenu();setTimeout(()=>window.print(),50);return;}
           if(k==='full'){closeExportMenu();Promise.resolve(state.fullExport?.()).catch(error=>alert('匯出失敗：'+(error.message||error)));return;}
-          if(k==='excel')msg.textContent=exportExcel();
-          if(k==='word')msg.textContent=exportWord();
           if(k==='copy'){await navigator.clipboard.writeText(exportText());msg.textContent='已複製文字，可以貼到 LINE';}
         }catch(error){msg.textContent=(k==='copy'?'無法複製：':'匯出失敗：')+(error.message||error);}
       });
       sheet.addEventListener('keydown',e=>{if(e.key==='Escape')closeExportMenu();});
     }
     const weekly=state.metric==='weekly'&&!!$('metricContent').querySelector('.wk-doc'),what=weekly?'週報':'本頁';
-    sheet.querySelector('.ex-opts').innerHTML=[['pdf','📄 '+what+' PDF',weekly?'給主管':'列印或存成 PDF'],['word','📝 '+what+' Word','可再編輯'],['excel','📊 本頁數字 Excel','含明細表格'],['copy','📋 複製文字','貼到 LINE'],['full','📗 完整成績 Excel','含各店、等餐、回饋、週報根源與行動']].map(([k,a,b])=>'<button type="button" class="ex-opt" data-ex="'+k+'"><span>'+a+'</span><small>'+b+'</small></button>').join('');
+    sheet.querySelector('.ex-opts').innerHTML=[['pdf','📄 '+what+' PDF',weekly?'給主管':'列印或存成 PDF'],['copy','📋 複製文字','貼到 LINE'],['full','📗 完整成績 Excel','含各店、等餐、回饋、週報根源與行動']].map(([k,a,b])=>'<button type="button" class="ex-opt" data-ex="'+k+'"><span>'+a+'</span><small>'+b+'</small></button>').join('');
     sheet.querySelector('.ex-status').textContent='';sheet.classList.remove('hidden');sheet.querySelector('.ex-opt')?.focus();
   }
   function closeExportMenu(){$('exportSheet')?.classList.add('hidden');$('export')?.focus();}
