@@ -12,7 +12,8 @@ window.CENTER_CONFIG = Object.freeze({
     "atomicScores": false,
     "adminReturnReplies": true,
     "monthReplyGatewayReady": true,
-    "archiveDedup": false
+    "archiveDedup": false,
+    "scoreDailySummary": true
   },
   "schema": "shared_test_995"
 });
