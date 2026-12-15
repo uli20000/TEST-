@@ -60,6 +60,19 @@ body.ui-shell-body{background:var(--color-surface-base)}
 }
 @media print{.ui-tabbar{display:none}}
 
+.ui-top #adminSessionBar{background:none;border:0;padding:0}
+.ui-top #authLogoutBtn{color:var(--kfc-text);min-height:38px}
+@media (max-width:760px){
+  .ui-top .ui-collapse{display:none}
+  .ui-tabbar .tabbar-label{font-size:12px}
+  .ui-tabbar .tabbar-item{font-weight:700}
+  /* 更多選單：左對齊、顯示分組 */
+  .ui-more-open .ui-brand{justify-content:flex-start}.ui-more-open .ui-brand b,.ui-more-open .ui-brand small{display:block}
+  .ui-more-open .ui-group{display:block}
+  .ui-more-open .ui-nav{align-items:stretch}
+  .ui-more-open .ui-item.nav-item{justify-content:flex-start;padding:.25rem .75rem;font-size:16px}
+}
+
 /* ===== 總覽 ===== */
 .uo-date{gap:10px}
 .uo-date .date-display{min-width:190px}.uo-date .date-display b{min-width:0;font-size:16px;white-space:nowrap}
@@ -74,7 +87,7 @@ body.ui-shell-body{background:var(--color-surface-base)}
 .uo-bar{background:var(--color-surface-inset);box-shadow:var(--shadow-pressed)}
 .ui-overview .uo-pend-go{display:flex;width:max-content;margin:12px auto 0;color:var(--kfc-text)}
 @media (min-width:1101px){#uiOverviewPage .uo-kpi{padding:12px 6px 10px}#uiOverviewPage .uo-pend .uo-pend-go{position:absolute;top:8px;right:10px;margin:0}}
-@media (max-width:760px){#uiOverviewPage .uo-kpi{padding:12px 4px 10px}.uo-date{gap:6px;justify-content:center}}
+@media (max-width:760px){#uiOverviewPage .uo-kpi{padding:12px 4px 10px}.uo-date{gap:8px;justify-content:center}.uo-date .uo-period{flex:0 0 100%;display:flex;max-width:280px;margin:0 calc((100% - 280px)/2)}.uo-date .uo-period .segmented-item{flex:1}.uo-date .date-display{min-width:0}}
 
 /* ===== 儀表板 ===== */
 body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface-raised);--line:var(--color-line-divider);--ink:var(--color-text-strong);--muted:var(--color-text-muted);--red:var(--kfc-text);--shadow:var(--shadow-lifted)}
