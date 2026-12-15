@@ -210,3 +210,10 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
 .modal-content :is(.oil-panel-title,.resolved-detail summary):has(>.icon){display:flex;align-items:center;justify-content:center;gap:6px}
 .modal-content :is(.oil-action,.resolve-btn).btn-primary{width:100%;margin-top:12px;border:0;background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));color:#fff;box-shadow:var(--shadow-ink)}
 .modal-content .close-btn.btn{width:100%;min-height:46px;margin-top:16px}
+/* 舊樣式裡的 !important 只有更前面的層蓋得過 */
+@layer base{
+  #shiftModePage .shift-week-option .shift-week-btn.active{background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low))!important;color:#fff!important}
+  #shiftModePage .shift-week-open-toggle{border-top-color:var(--color-line-divider)!important}
+}
+.ui-page-admin #shiftModePage .shift-week-option{border:0;background:var(--color-surface-raised);box-shadow:var(--shadow-raised)}
+.ui-page-admin #shiftModePage .shift-week-option .shift-week-btn{background:none;color:var(--color-text-strong)}
