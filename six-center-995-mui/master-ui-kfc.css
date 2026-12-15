@@ -171,7 +171,7 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
 .ui-page-admin .table thead :is(th,tr){background:var(--kfc);color:#fff}
 .ui-page-admin .table thead th{border:0;font-weight:700;padding-block:10px}
 .ui-page-admin .table thead tr:first-child>th:first-child{border-start-start-radius:10px}.ui-page-admin .table thead tr:first-child>th:last-child{border-start-end-radius:10px}
-.ui-page-admin .table :is(tbody,tfoot) :is(th,td){border:0;border-bottom:1px solid var(--color-line-divider);color:var(--color-text-strong);font-variant-numeric:tabular-nums;vertical-align:middle}
+.ui-page-admin .table :is(tbody,tfoot) :is(th,td){border:0;border-bottom:1px solid var(--color-line-divider);font-variant-numeric:tabular-nums;vertical-align:middle}
 .ui-page-admin .table tbody tr:nth-child(even){background:color-mix(in oklab,var(--color-surface-inset) 55%,transparent)}
 .ui-page-admin .table tfoot :is(th,td){background:var(--color-surface-inset);font-weight:800}
 /* 狀態標籤 */
@@ -188,3 +188,25 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
 .ui-page-admin .survey-item{background:var(--color-surface-inset);color:var(--color-text-muted)}
 /* 目標值表頭置中 */
 .ui-page-analysis .table thead th{text-align:center}
+
+/* 後台各頁：對齊與細節 */
+.ui-page-admin #opsModePage .ops-entry-row>.btn{margin:28px 0 0;min-height:44px}
+.ui-page-admin .ops-line-search .input{height:100%;min-height:78px}
+.ui-page-admin .employee-directory-card{grid-template-columns:minmax(0,1fr) 52px 92px 60px 60px;gap:8px}
+.ui-page-admin .employee-directory-card :is(.btn,.select){width:100%;min-width:0;min-height:40px;padding-inline:6px;white-space:nowrap}
+.ui-page-admin .select{justify-content:center;text-align:center}
+.ui-page-admin .ops-area-hour{width:120px;margin-inline:auto}
+.ui-page-admin input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.ui-page-admin input[type=number]::-webkit-inner-spin-button,.ui-page-admin input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+.ui-page-admin .shift-data-table tbody .is-missing .shift-person-cell{border-left:4px solid #d5803b}
+.ui-page-admin .shift-data-table tbody .is-empty .shift-person-cell{border-left:4px solid var(--color-text-muted)}
+.ui-page-admin .shift-data-table .shift-person-cell{background:var(--color-surface-raised)}
+.ui-page-admin .survey-status-heading{margin-top:12px;text-align:center}
+.ui-page-admin textarea.input{text-align:left;min-height:88px}
+@media (min-width:601px){.ui-page-admin #opsDelayList .table :is(td,th):nth-child(-n+4){white-space:nowrap}}
+.modal-content :is(.claim-panel,.health-panel,.oil-panel){margin-top:16px;padding:16px;border:0;border-radius:var(--radius-surface);background:var(--color-surface-inset);box-shadow:none}
+.modal-content :is(.health-item,.empty){border:0;background:var(--color-surface-raised);border-radius:10px}
+.modal-content .claim-panel .empty{margin-top:10px}
+.modal-content :is(.oil-panel-title,.resolved-detail summary):has(>.icon){display:flex;align-items:center;justify-content:center;gap:6px}
+.modal-content :is(.oil-action,.resolve-btn).btn-primary{width:100%;margin-top:12px;border:0;background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));color:#fff;box-shadow:var(--shadow-ink)}
+.modal-content .close-btn.btn{width:100%;min-height:46px;margin-top:16px}

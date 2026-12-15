@@ -6,8 +6,10 @@
   if(!roots.length)return;
   // [選擇器, 要加的 class]
   const MAP=[
-    ['.action-btn,.summary-refresh-btn,.delete-btn,.status-delete-btn,.close-btn,.ops-row-btn,.ops-delete-btn,.ops-go-upload,.bi-upload-button,.permanent-delete-vehicle,.permanent-delete-employee,.employee-area-save,.us-back,.us-clear,.us-actions button,.ui-drawer-close,.ops-toggle,.ops-store-choices button,.ops-date-nav button,.ops-daily-table button,.solve-btn,.resolve-btn,.oil-btn,.employee-directory-card button,.shift-admin-card button',['btn']],
+    ['.action-btn,.summary-refresh-btn,.delete-btn,.status-delete-btn,.close-btn,.ops-row-btn,.ops-delete-btn,.ops-go-upload,.bi-upload-button,.permanent-delete-vehicle,.permanent-delete-employee,.employee-area-save-btn,.us-back,.us-clear,.us-actions button,.ui-drawer-close,.ops-toggle,.ops-store-choices button,.ops-date-nav button,.ops-daily-table button,.resolve-btn,.oil-action,.employee-directory-card button,.shift-admin-card button',['btn']],
     ['.action-btn.primary,.us-open,.ops-score-file-button,.protected-password-primary,#employeeAddBtn,#addVehicleBtn,#deviceRegisterBtn,#staffingImportBtn',['btn','btn-primary']],
+    ['.oil-action,.resolve-btn',['btn-primary']],
+    ['textarea',['input']],
     ['.action-btn.danger,.delete-btn,.status-delete-btn,.device-delete-btn,.ops-delete-btn,.permanent-delete-vehicle,.permanent-delete-employee,.shift-purge-old-btn,.shift-test-delete-btn',['mui-danger']],
     ['.ops-mini-tabs,.device-admin-type-buttons',['segmented']],
     ['.ops-mini-tabs button,.device-admin-type-btn',['segmented-item']],
@@ -16,7 +18,7 @@
     ['.ops-records-table,.ops-area-table,.ops-month-hours,.ops-daily-table,.ops-weather-table,.ops-table,.shift-data-table,.ui-table,.us-slot table',['table']]
   ];
   const ICON=[[/^\s*[↻🔄]️?\s*/u,'refresh'],[/^\s*🗑️?\s*/u,'trash'],[/^\s*📊\s*/u,'download'],[/^\s*🔋\s*/u,'battery'],[/^\s*📹\s*/u,'video'],[/^\s*🛢️?\s*/u,'droplet'],[/^\s*🔧\s*/u,'wrench'],[/^\s*🚗\s*/u,'bike'],[/^\s*📋\s*/u,'survey'],[/^\s*＋\s*/u,'plus'],[/^\s*✅\s*/u,'check'],[/^\s*✕\s*$/u,'close'],[/^\s*‹\s*$/u,'left'],[/^\s*›\s*$/u,'right']];
-  const ICON_SEL='button,.us-picker b,.survey-name,.oil-status,.health-title,.claim-panel-title,.claim-pending-badge,.modal-content h3,.priority-badge,.status';
+  const ICON_SEL='button,.us-picker b,.survey-name,.oil-status,.health-title,.health-value,.oil-panel-title,.resolved-detail summary,.history-abnormal,.unresolved-box,.claim-panel-title,.claim-pending-badge,.modal-content h3,.priority-badge,.status';
   const DOT=/^\s*(🔴|🟢|⚪|🟡)\s*/u,TONE={'🔴':'bad','🟢':'ok','⚪':'na','🟡':'warn'};
   function icons(root){
     root.querySelectorAll(ICON_SEL).forEach(el=>{
