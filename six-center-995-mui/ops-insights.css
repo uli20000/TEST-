@@ -145,7 +145,7 @@ html[data-display-mode=dark] .sf-tag.warn{background:transparent;color:#d29922}h
 /* 儀表板 v2｜E1 手機版：分頁按鈕兩欄、表格在框內左右滑 */
 @media(max-width:760px){
   .metric-upload-row{display:flex!important;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:4px;margin:8px 0}
-  .metric-upload-row .metric-tabs button{flex:0 0 auto;width:auto!important;min-height:40px!important;padding:6px 14px!important;white-space:nowrap;scroll-snap-align:start;font-size:14px!important}
+  .metric-upload-row .metric-tabs button{flex:0 0 auto;width:auto!important;min-height:40px!important;padding:6px 14px;white-space:nowrap;scroll-snap-align:start;font-size:14px}
   .ins-head{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ins-m b{font-size:22px}
   #metricContent .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
