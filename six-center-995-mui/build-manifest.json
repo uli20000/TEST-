@@ -1,7 +1,7 @@
 {
   "center": "995",
   "environment": "test",
-  "sourceCommit": "2ca792e3a46b7687cfa501a874c0d3b1d458abdb",
+  "sourceCommit": "dffc32d3f0c0ef64cd9173db8cb5b602a55792ba",
   "sourceDirty": true,
   "dryRun": false,
   "features": {
@@ -12,7 +12,7 @@
     "monthReplyGatewayReady": true,
     "archiveDedup": false
   },
-  "generatedAt": "2026-12-15T17:05:42.469Z",
+  "generatedAt": "2026-12-15T17:15:20.962Z",
   "files": [
     "admin.html",
     "analysis-dashboard.js",
@@ -26,7 +26,6 @@
     "front-shell.css",
     "front-shell.js",
     "ges-comments.js",
-    "ges-scores.js",
     "index.html",
     "kpi-settings.js",
     "master-icons.js",
@@ -70,6 +69,7 @@
     "upload-router.js",
     "upload-sidebar.css",
     "upload-sidebar.js",
-    "weekly-brief.js"
+    "weekly-brief.js",
+    "weekly-suggest.js"
   ]
 }
