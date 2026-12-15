@@ -49,14 +49,14 @@
   function setPage(open,{restoreTitle=true,focus=true}={}){
     if(open&&!gateOpen())return;
     if(open===!page.hidden)return;
-    page.hidden=!open;main.classList.toggle('us-page-open',open);trigger.classList.toggle('active',open);trigger.setAttribute('aria-expanded',String(open));
+    page.hidden=!open;main.classList.toggle('us-page-open',open);trigger.classList.toggle('active',open);trigger.setAttribute('aria-expanded',String(open));if(open)trigger.setAttribute('aria-current','page');else trigger.removeAttribute('aria-current');
     const title=E('uiPageTitle');
     if(open){
       pageTitle=title?.textContent||'';if(title)title.textContent='檔案上傳';
-      pageActive=[...side.querySelectorAll('.ui-nav .ui-item.active')];pageActive.forEach(x=>x.classList.remove('active'));
+      pageActive=[...side.querySelectorAll('.ui-nav .ui-item.active')];pageActive.forEach(x=>{x.classList.remove('active');x.removeAttribute('aria-current');});
       closeMore();attachBorrowed();scrollTo(0,0);if(focus)page.querySelector('h1').focus({preventScroll:true});
     }else{
-      detachBorrowed();if(restoreTitle){if(title)title.textContent=pageTitle;pageActive.forEach(x=>x.classList.add('active'));}pageActive=[];scrollTo(0,0);
+      detachBorrowed();if(restoreTitle){if(title)title.textContent=pageTitle;pageActive.forEach(x=>{x.classList.add('active');x.setAttribute('aria-current','page');});}pageActive=[];scrollTo(0,0);
     }
   }
   trigger.onclick=()=>setPage(page.hidden);
