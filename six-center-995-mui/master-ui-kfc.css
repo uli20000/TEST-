@@ -84,7 +84,7 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
 .ui-page-analysis .dashboard-date-toolbar .date-display{min-width:190px;font-size:16px;position:relative}
 .ui-page-analysis .metric-upload-row{display:block;margin:0 0 16px}
 .ui-page-analysis .metric-upload-row .metric-tabs:not(.hidden){display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
-.ui-page-analysis .metric-tabs .tabs-item{width:auto;font-size:15.5px}
+.ui-page-analysis .metric-tabs .tabs-item{width:auto;box-shadow:none;font-size:15.5px}
 .ui-page-analysis .metric-tabs .tabs-item[aria-current=page]{color:var(--kfc-text)}
 .ui-page-analysis .analysis-panel.card{container-type:normal;gap:0;display:block;padding:18px}
 .ui-page-analysis :is(.score-tile,.ins-m).card{container-type:normal;gap:6px;padding:14px 10px}
