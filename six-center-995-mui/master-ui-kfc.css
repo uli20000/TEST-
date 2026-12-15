@@ -1,0 +1,99 @@
+/* Master UI 2.3.3 的 KFC 主題與後台版面。元件外觀由 master-ui.css 畫；
+   舊樣式都在 legacy 層（優先序較低），這份不分層、最後載入。日夜用 light-dark()，跟著 display-mode.js 切換。 */
+
+/* ===== KFC 主題 ===== */
+:root{
+  --kfc:light-dark(#c8102e,#d5243f);--kfc-low:light-dark(#a50d26,#b51b35);--kfc-text:light-dark(#c8102e,#ff8093);
+  --color-ink-high:light-dark(#e0213f,#e0344f);--color-ink-low:light-dark(#c8102e,#c21f39);
+  --color-ink-high-hover:light-dark(#ea2d4a,#ea4660);--color-ink-low-hover:light-dark(#b30e29,#d02a44);
+  --color-ink-pressed:light-dark(#8e0b20,#9c1a30);--color-ink-edge:light-dark(#a50d26,#8e0b20);--color-ink-highlight:oklch(100% 0 none/.28);
+  --color-focus:var(--kfc-text);
+  --color-success:light-dark(oklch(50% .15 150),oklch(78% .14 150));
+  --color-danger:var(--kfc-text);
+  --color-surface-base:light-dark(#f4f0e8,#17191d);
+  --color-text-strong:light-dark(#242424,#f1f1f1);
+  --font-sans:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC";
+  --font-weight-control:700;--font-size-control:.9375rem;--font-size-secondary:.9375rem;--font-size-body:.9375rem;--font-size-meta:.875rem;--font-size-caption:.8125rem;--font-size-micro:.75rem;
+}
+.btn-primary:not(:disabled){color:#fff}
+.icon{flex:none}
+
+/* ===== 登入 ===== */
+.auth-gate{background:var(--color-surface-base)}
+.auth-gate::before,.auth-gate::after,.auth-card::before{display:none}
+.auth-card{width:min(100%,420px);padding:32px 30px 24px;gap:0;text-align:center}
+.auth-brand{justify-content:center;color:var(--color-text-muted);margin-bottom:16px}
+.auth-brand-kfc{color:var(--kfc-text)}
+.auth-mark{margin:0 auto 12px;width:64px;height:64px;border-radius:18px;background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));box-shadow:var(--shadow-ink)}
+.auth-heading{margin:0 0 8px;font-size:22px;color:var(--color-text-strong)}
+.auth-field{margin:12px 0 0}
+.auth-field label{color:var(--color-text-strong)}
+.auth-pw{padding-right:72px}
+.auth-toggle{position:absolute;right:6px;top:50%;translate:0 -50%;min-height:34px}
+.auth-toggle:is(:hover,:active):not(:disabled){translate:0 -50%}
+.auth-submit{width:100%;margin-top:20px}
+.auth-message{margin-top:10px;text-align:center;color:var(--kfc-text)}
+.auth-foot{margin-top:8px;padding-top:14px;text-align:center;border-color:var(--color-line-divider);color:var(--color-text-muted)}
+
+/* ===== 外框：側欄、頂部、手機底部 ===== */
+.ui-side,.ui-top,.ui-tabbar,.ui-overview{--ui-card:var(--color-surface-raised);--ui-line:var(--color-line-divider);--ui-text:var(--color-text-strong);--ui-muted:var(--color-text-body);--ui-faint:var(--color-text-muted);--ui-red:var(--kfc-text);--ui-ok:var(--color-success)}
+body.ui-shell-body{background:var(--color-surface-base)}
+.ui-side{background:var(--color-surface-raised);border-color:var(--color-line-divider)}
+.ui-brand .ui-logo{background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));box-shadow:var(--shadow-ink)}
+.ui-nav{--nav-item-height:2.5rem;font-size:15.5px}
+.ui-group{padding:14px 10px 4px;font-size:13px;font-weight:700}
+.ui-item.nav-item{font-size:15.5px;padding:.25rem .625rem}
+.ui-item.nav-item[aria-current=page]{background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));color:#fff;box-shadow:var(--shadow-ink)}
+.ui-ic{display:inline-flex;align-items:center;justify-content:center;width:20px;flex:0 0 20px}
+.ui-ic .icon{width:20px;height:20px}
+.ui-collapsed .ui-item.nav-item{justify-content:center;padding:.25rem 0}
+.ui-top{background:color-mix(in oklab,var(--color-surface-raised) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:var(--color-line-divider)}
+.ui-top .btn-square .icon{width:18px;height:18px}
+@media (min-width:761px) and (max-width:1100px){.ui-frame:not(.ui-expanded) .ui-item.nav-item{justify-content:center;padding:.25rem 0}}
+.ui-tabbar{display:none}
+@media (max-width:760px){
+  .ui-tabbar{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--color-surface-raised);backdrop-filter:none}
+  .ui-tabbar .icon{width:22px;height:22px}
+  .ui-tabbar .tabbar-item:is(.active,[aria-expanded=true]){color:var(--kfc-text)}
+  .ui-more-open .ui-side{background:var(--color-surface-base)}
+}
+@media print{.ui-tabbar{display:none}}
+
+/* ===== 總覽 ===== */
+.uo-date{gap:10px}
+.uo-date .date-display{min-width:190px}.uo-date .date-display b{min-width:0;font-size:16px;white-space:nowrap}
+:is(.uo-period,.periods,.ins-mtabs) .segmented-item[aria-pressed=true]{background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));color:#fff;box-shadow:var(--shadow-ink)}
+.ui-overview .uo-kpi{--tone:var(--color-text-muted);gap:0;justify-content:center;align-items:center;padding:16px 10px;text-align:center;overflow:hidden}
+.ui-overview .uo-kpi::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--tone)}
+.ui-overview .uo-kpi.ok{--tone:var(--color-success)}.ui-overview .uo-kpi.bad{--tone:var(--kfc)}
+.ui-overview .uo-kpi span{font-size:14px;font-weight:700}
+.ui-overview .uo-card{gap:0;container-type:normal}
+.uo-card>h2{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--color-text-strong)}
+.uo-card>h2 .icon{width:20px;height:20px;color:var(--kfc-text)}
+.uo-bar{background:var(--color-surface-inset);box-shadow:var(--shadow-pressed)}
+.uo-bar div{background:var(--kfc)}
+.ui-overview .uo-pend-go{display:flex;width:max-content;margin:12px auto 0;color:var(--kfc-text)}
+@media (min-width:1101px){#uiOverviewPage .uo-kpi{padding:12px 6px 10px}#uiOverviewPage .uo-pend .uo-pend-go{position:absolute;top:8px;right:10px;margin:0}}
+@media (max-width:760px){#uiOverviewPage .uo-kpi{padding:12px 4px 10px}.uo-date{gap:6px;justify-content:center}}
+
+/* ===== 儀表板 ===== */
+body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface-raised);--line:var(--color-line-divider);--ink:var(--color-text-strong);--muted:var(--color-text-muted);--red:var(--kfc-text);--shadow:var(--shadow-lifted)}
+.ui-page-analysis :is(.dashboard-date-toolbar,.metric-detail){background:none;border:0;box-shadow:none;padding:0}
+.ui-page-analysis .dashboard-date-toolbar{margin-bottom:14px;gap:10px 16px}
+.ui-page-analysis .dashboard-date-toolbar .period-nav{display:flex;flex-wrap:nowrap}
+.ui-page-analysis .dashboard-date-toolbar .date-display{min-width:190px;font-size:16px;position:relative}
+.ui-page-analysis .metric-upload-row{display:block;margin:0 0 16px}
+.ui-page-analysis .metric-upload-row .metric-tabs:not(.hidden){display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.ui-page-analysis .metric-tabs .tabs-item{width:auto;font-size:15.5px}
+.ui-page-analysis .metric-tabs .tabs-item[aria-current=page]{color:var(--kfc-text)}
+.ui-page-analysis .analysis-panel.card{container-type:normal;gap:0;display:block;padding:18px}
+.ui-page-analysis :is(.score-tile,.ins-m).card{container-type:normal;gap:6px;padding:14px 10px}
+.ui-page-analysis .score-tile h4{color:var(--color-text-body);font-size:16px!important}
+.ui-page-analysis .ins-mtabs{display:inline-flex;width:max-content;max-width:100%;margin:0 auto}
+/* 表格：KFC 紅表頭 */
+.ui-page-analysis .table{border-collapse:separate;border-spacing:0}
+.ui-page-analysis .table thead th{background:var(--kfc);color:#fff;border:0;font-weight:700}
+.ui-page-analysis .table thead tr:first-child>th:first-child{border-start-start-radius:10px}
+.ui-page-analysis .table thead tr:first-child>th:last-child{border-start-end-radius:10px}
+.ui-page-analysis .table :is(tbody,tfoot) :is(th,td){border:0;border-bottom:1px solid var(--color-line-divider);font-variant-numeric:tabular-nums}
+.ui-page-analysis .table tbody tr:last-child>*{border-bottom:0}
