@@ -252,3 +252,6 @@ html[data-display-mode=dark] .ui-page-admin .table :is(tbody,tfoot) :is(th,td){b
 html[data-display-mode=dark] .ui-page-admin :is(.ops-month-hours th:first-child,.shift-person-cell){background:var(--color-surface-raised)!important}
 html[data-display-mode=dark] .ui-page-admin .ops-status{background:color-mix(in oklab,var(--kfc) 22%,var(--color-surface-raised));color:var(--kfc-text)}
 html[data-display-mode=dark] .ui-page-admin .ops-status.done{background:color-mix(in oklab,var(--color-success) 18%,var(--color-surface-raised));color:var(--color-success)}
+/* 目標值：卡片間距與欄位 */
+.ui-page-analysis .analysis-panel.card+.analysis-panel.card{margin-top:14px}
+.ui-page-analysis .analysis-panel td input[type=number]{min-height:38px;border:0;border-radius:var(--radius-control);background:var(--color-surface-inset);box-shadow:var(--shadow-pressed);color:var(--color-text-strong);text-align:center;font-weight:700}
