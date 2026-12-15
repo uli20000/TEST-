@@ -86,7 +86,7 @@ body.ui-shell-body{background:var(--color-surface-base)}
 .uo-card>h2 .icon{width:20px;height:20px;color:var(--kfc-text)}
 .uo-bar{background:var(--color-surface-inset);box-shadow:var(--shadow-pressed)}
 .ui-overview .uo-pend-go{display:flex;width:max-content;margin:12px auto 0;color:var(--kfc-text)}
-@media (min-width:1101px){#uiOverviewPage .uo-kpi{padding:12px 6px 10px}#uiOverviewPage .uo-pend .uo-pend-go{position:absolute;top:8px;right:10px;margin:0}}
+@media (min-width:1101px){#uiOverviewPage .uo-kpi{padding:12px 6px 10px}#uiOverviewPage .uo-pend .uo-card{padding:10px 14px}#uiOverviewPage .uo-pend .uo-pend-go{position:absolute;top:8px;right:10px;margin:0}}
 @media (max-width:760px){#uiOverviewPage .uo-kpi{padding:12px 4px 10px}.uo-date{display:flex;gap:8px;justify-content:center}.uo-date .uo-period{flex:0 0 100%;display:flex;max-width:280px;margin:0 calc((100% - 280px)/2)}.uo-date .uo-period .segmented-item{flex:1}.uo-date .date-display{min-width:0;padding-inline:10px}.uo-date .date-display b{font-size:15px}}
 
 /* ===== 儀表板 ===== */
@@ -105,7 +105,7 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
   .ui-page-analysis .dashboard-date-toolbar .date-display{min-width:0;flex:1;padding-inline:6px;font-size:15px}
   .ui-page-analysis .metric-upload-row .metric-tabs:not(.hidden){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0;background:none;mask-image:none;overflow:visible}
   .ui-page-analysis .metric-tabs::after{display:none}
-  .ui-page-analysis .metric-tabs .tabs-item{justify-content:center;min-width:0;min-height:40px;padding:0;font-size:13px;border-radius:8px;background:var(--color-surface-raised);box-shadow:var(--shadow-raised)}
+  .ui-page-analysis .metric-tabs .tabs-item{justify-content:center;min-width:0;min-height:40px;padding:0;font-size:12.5px;letter-spacing:-.02em;border-radius:8px;background:var(--color-surface-raised);box-shadow:var(--shadow-raised)}
   .ui-page-analysis .metric-tabs .tabs-item[aria-current=page]{background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));color:#fff;box-shadow:var(--shadow-ink)}
 }
 .ui-page-analysis .analysis-panel.card{container-type:normal;gap:0;display:block;padding:18px}
