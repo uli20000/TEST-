@@ -228,16 +228,17 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
   .ui-page-admin .ops-records-table td.a-txt>span{align-self:flex-start}
   .ui-page-admin .table.ops-hours-only tbody{gap:8px}
   .ui-page-admin .table.ops-hours-only tr>th{background:none;margin:0;font-size:16px}
-  .ui-page-admin .table.ops-hours-only tr>:is(th,td){border:0}
+  .ui-page-admin .table.ops-hours-only tr>:is(th,td){border:0;grid-column:auto}
+  .ui-page-admin .table.ops-hours-only tr>td{align-items:center;justify-content:center}
   .ui-page-admin .table.ops-hours-only td::before{display:none}
   .ui-page-admin .table.ops-hours-only .ops-area-hour{width:100%;max-width:130px;height:42px}
-  .ui-page-admin .ops-entry-row .input,.ui-page-admin .ops-line-search .input{font-size:14px;padding-inline:4px}
+  .ui-page-admin .ops-entry-row .input,.ui-page-admin .ops-line-search .input{font-size:13px;padding-inline:2px}
   .ui-page-admin .ops-entry-row>.btn{align-self:end}
   .ui-page-admin .employee-directory-card{height:auto;min-height:0;max-height:none;grid-template-columns:minmax(0,1fr) 60px 60px;gap:8px;padding:12px}
   .ui-page-admin .employee-directory-card .employee-admin-name{grid-column:1/3;text-align:left;font-size:16px}
   .ui-page-admin .employee-directory-card .employee-badge{justify-self:end}
   .ui-page-admin .employee-directory-card :is(.btn,.select){font-size:14px}
-  .ui-page-admin #shiftModePage .select{padding-inline:4px 18px;background-position:right 4px center;letter-spacing:-.3px}
+  .ui-page-admin #shiftModePage .select{padding-inline:2px 16px;background-position:right 2px center;letter-spacing:-.5px;justify-content:flex-start}
 }
 @layer base{
   @media (max-width:600px){
@@ -249,3 +250,5 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
 }
 html[data-display-mode=dark] .ui-page-admin .table :is(tbody,tfoot) :is(th,td){background:none}
 html[data-display-mode=dark] .ui-page-admin :is(.ops-month-hours th:first-child,.shift-person-cell){background:var(--color-surface-raised)!important}
+html[data-display-mode=dark] .ui-page-admin .ops-status{background:color-mix(in oklab,var(--kfc) 22%,var(--color-surface-raised));color:var(--kfc-text)}
+html[data-display-mode=dark] .ui-page-admin .ops-status.done{background:color-mix(in oklab,var(--color-success) 18%,var(--color-surface-raised));color:var(--color-success)}
