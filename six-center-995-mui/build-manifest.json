@@ -1,7 +1,7 @@
 {
   "center": "995",
   "environment": "test",
-  "sourceCommit": "4bc605148544371aaa8b5e6b2751fe0909507427",
+  "sourceCommit": "217defb03d1549918dd453267642fe6a126bf345",
   "sourceDirty": true,
   "dryRun": false,
   "features": {
@@ -12,7 +12,7 @@
     "monthReplyGatewayReady": true,
     "archiveDedup": false
   },
-  "generatedAt": "2026-12-15T10:02:41.900Z",
+  "generatedAt": "2026-12-15T10:06:33.631Z",
   "files": [
     "admin.html",
     "analysis-dashboard.js",
