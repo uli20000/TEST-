@@ -103,7 +103,7 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
 @media (max-width:760px){
   .ui-page-analysis .dashboard-date-toolbar .period-nav{width:100%}
   .ui-page-analysis .dashboard-date-toolbar .date-display{min-width:0;flex:1;padding-inline:6px;font-size:15px}
-  .ui-page-analysis .metric-upload-row .metric-tabs:not(.hidden){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0;background:none;mask-image:none;overflow:visible}
+  .ui-page-analysis .metric-upload-row .metric-tabs:not(.hidden){display:grid;grid-template-columns:repeat(5,minmax(max-content,1fr));gap:4px;margin:0;background:none;mask-image:none;overflow:visible}
   .ui-page-analysis .metric-tabs::after{display:none}
   .ui-page-analysis .metric-tabs .tabs-item{justify-content:center;min-width:0;min-height:40px;padding:0;font-size:12.5px;letter-spacing:-.02em;border-radius:8px;background:var(--color-surface-raised);box-shadow:var(--shadow-raised)}
   .ui-page-analysis .metric-tabs .tabs-item[aria-current=page]{background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));color:#fff;box-shadow:var(--shadow-ink)}
