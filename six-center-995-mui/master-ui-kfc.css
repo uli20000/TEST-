@@ -255,3 +255,5 @@ html[data-display-mode=dark] .ui-page-admin .ops-status.done{background:color-mi
 /* 目標值：卡片間距與欄位 */
 .ui-page-analysis .analysis-panel.card+.analysis-panel.card{margin-top:14px}
 .ui-page-analysis .analysis-panel td input[type=number]{min-height:38px;border:0;border-radius:var(--radius-control);background:var(--color-surface-inset);box-shadow:var(--shadow-pressed);color:var(--color-text-strong);text-align:center;font-weight:700}
+/* 檔案上傳：清空鈕與待辦卡分開 */
+.us-page .us-clear.btn{margin-top:12px}
