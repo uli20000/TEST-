@@ -1,7 +1,7 @@
 {
   "center": "995",
   "environment": "test",
-  "sourceCommit": "1730069baed5deaeea92b5266686b2723e72a02d",
+  "sourceCommit": "4bc605148544371aaa8b5e6b2751fe0909507427",
   "sourceDirty": true,
   "dryRun": false,
   "features": {
@@ -12,7 +12,7 @@
     "monthReplyGatewayReady": true,
     "archiveDedup": false
   },
-  "generatedAt": "2026-12-15T05:21:40.939Z",
+  "generatedAt": "2026-12-15T10:02:41.900Z",
   "files": [
     "admin.html",
     "analysis-dashboard.js",
@@ -68,6 +68,7 @@
     "ui-shell.js",
     "upload-router.js",
     "upload-sidebar.css",
-    "upload-sidebar.js"
+    "upload-sidebar.js",
+    "weekly-brief.js"
   ]
 }
