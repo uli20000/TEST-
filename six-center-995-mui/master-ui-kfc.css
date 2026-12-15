@@ -16,6 +16,7 @@
   --font-weight-control:700;--font-size-control:.9375rem;--font-size-secondary:.9375rem;--font-size-body:.9375rem;--font-size-meta:.875rem;--font-size-caption:.8125rem;--font-size-micro:.75rem;
 }
 .btn-primary:not(:disabled){color:#fff}
+.card,.btn,.tabs-item,.segmented,.segmented-item{border:0}
 .icon{flex:none}
 
 /* ===== 登入 ===== */
@@ -63,7 +64,7 @@ body.ui-shell-body{background:var(--color-surface-base)}
 .uo-date{gap:10px}
 .uo-date .date-display{min-width:190px}.uo-date .date-display b{min-width:0;font-size:16px;white-space:nowrap}
 :is(.uo-period,.periods,.ins-mtabs) .segmented-item[aria-pressed=true]{background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));color:#fff;box-shadow:var(--shadow-ink)}
-.ui-overview .uo-kpi{--tone:var(--color-text-muted);gap:0;justify-content:center;align-items:center;padding:16px 10px;text-align:center;overflow:hidden}
+.ui-overview .uo-kpi{--tone:var(--color-line-mark);gap:0;justify-content:center;align-items:center;padding:16px 10px;text-align:center;overflow:hidden}
 .ui-overview .uo-kpi::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--tone)}
 .ui-overview .uo-kpi.ok{--tone:var(--color-success)}.ui-overview .uo-kpi.bad{--tone:var(--kfc)}
 .ui-overview .uo-kpi span{font-size:14px;font-weight:700}
@@ -71,7 +72,6 @@ body.ui-shell-body{background:var(--color-surface-base)}
 .uo-card>h2{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--color-text-strong)}
 .uo-card>h2 .icon{width:20px;height:20px;color:var(--kfc-text)}
 .uo-bar{background:var(--color-surface-inset);box-shadow:var(--shadow-pressed)}
-.uo-bar div{background:var(--kfc)}
 .ui-overview .uo-pend-go{display:flex;width:max-content;margin:12px auto 0;color:var(--kfc-text)}
 @media (min-width:1101px){#uiOverviewPage .uo-kpi{padding:12px 6px 10px}#uiOverviewPage .uo-pend .uo-pend-go{position:absolute;top:8px;right:10px;margin:0}}
 @media (max-width:760px){#uiOverviewPage .uo-kpi{padding:12px 4px 10px}.uo-date{gap:6px;justify-content:center}}
@@ -88,6 +88,7 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
 .ui-page-analysis .metric-tabs .tabs-item[aria-current=page]{color:var(--kfc-text)}
 .ui-page-analysis .analysis-panel.card{container-type:normal;gap:0;display:block;padding:18px}
 .ui-page-analysis :is(.score-tile,.ins-m).card{container-type:normal;gap:6px;padding:14px 10px}
+.ui-page-analysis .ins-m.card{border-top:4px solid var(--color-line-mark)}.ui-page-analysis .ins-m.bad.card{border-top-color:var(--kfc)}
 .ui-page-analysis .score-tile h4{color:var(--color-text-body);font-size:16px!important}
 .ui-page-analysis .ins-mtabs{display:inline-flex;width:max-content;max-width:100%;margin:0 auto}
 /* 表格：KFC 紅表頭 */
