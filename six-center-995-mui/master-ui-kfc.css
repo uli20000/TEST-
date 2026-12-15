@@ -125,3 +125,66 @@ body.ui-page-analysis{--bg:var(--color-surface-base);--paper:var(--color-surface
 .ui-page-analysis .metric-tabs .tabs-item{color:var(--color-text-body)}
 .ui-page-analysis .metric-tabs .tabs-item[aria-current=page]{color:var(--kfc-text)}
 @media (max-width:760px){.ui-page-analysis .metric-tabs .tabs-item[aria-current=page]{color:#fff}.ui-page-analysis .metric-tabs .tabs-item{font-size:13px;letter-spacing:-.03em}}
+
+/* ===== 後台各頁 ===== */
+.ui-page-admin{--paper:var(--color-surface-raised);--line:var(--color-line-divider);--black:var(--color-text-strong);--gray:var(--color-text-muted);--linen:var(--color-surface-base);--green:var(--color-success);--danger:var(--kfc-text);--danger-bg:color-mix(in oklab,var(--kfc) 9%,var(--color-surface-raised));--green-bg:color-mix(in oklab,var(--color-success) 10%,var(--color-surface-raised))}
+.ui-page-admin :is(.btn,.segmented-item,.input,.select,.badge){font-family:inherit}
+.ui-page-admin :is(.btn,.segmented-item){font-weight:700}
+/* 卡片表面：只換外觀，排版沿用原本 */
+.ui-page-admin :is(.search-box,.summary-card,.vehicle-card,.survey-card,.survey-status-card,.employee-add-panel,.employee-directory-card,.roster-item,.admin-fixed-card,.claim-panel,.health-panel,.staffing-panel,.staffing-day-card,.ops-report-card,.ops-month-fold,.ops-history-fold,.ops-incomplete-fold,.ops-upload-block,.ops-shared-link,.ops-file-card,.ops-line-stat,.us-card,.ui-ops-ac,.ui-import-history,.shift-admin-card,.ops-day-settings),
+.modal-content,.protected-password-card{border:0;border-radius:var(--radius-surface);background:linear-gradient(180deg,var(--color-surface-raised),var(--color-surface-raised-low));color:var(--color-text-strong);box-shadow:var(--shadow-lifted)}
+.ui-page-admin .ops-global-date-toolbar{border:0;background:none;box-shadow:none;padding:0}
+.ui-page-admin .ops-date-nav .btn{width:auto;min-width:40px;min-height:40px}
+.ui-page-admin .ops-date-nav .btn .icon{width:18px;height:18px}
+.ui-page-admin .ops-global-date-toolbar .date-display{border:0;border-radius:var(--radius-control);background:var(--color-surface-raised);box-shadow:var(--shadow-raised);color:var(--color-text-strong)}
+/* 選取狀態：KFC 紅 */
+.ui-page-admin .segmented{border:0;border-radius:var(--radius-control);background:var(--color-surface-inset);box-shadow:var(--shadow-pressed);padding:4px}
+.ui-page-admin .segmented-item{border:0;background:none;color:var(--color-text-body);min-height:36px}
+.ui-page-admin .segmented-item[aria-pressed=true],
+.ui-page-admin :is(.employee-area-tabs button,.shift-status-btn):is(.active,[aria-selected=true]),
+.ui-page-admin .ops-toggle.selected,
+.ui-page-admin .btn-primary{border:0;background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));color:#fff;box-shadow:var(--shadow-ink)}
+.ui-page-admin .device-admin-type-buttons{max-width:420px;margin-inline:auto;gap:4px}
+.ui-page-admin .device-admin-type-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px}
+.ui-page-admin :is(.employee-area-tabs button,.shift-status-btn):not(.active,[aria-selected=true]){border:0;background:var(--color-surface-raised);color:var(--color-text-strong);box-shadow:var(--shadow-raised)}
+/* 數字卡 */
+.ui-page-admin .summary-card{position:relative;overflow:hidden;padding:18px 8px 14px}
+.ui-page-admin .summary-card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--color-line-mark)}
+.ui-page-admin .summary-card.done::before{background:var(--color-success)}.ui-page-admin .summary-card.abnormal::before{background:var(--kfc)}
+.ui-page-admin .summary-card:is(.active,.selected,[aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--kfc),var(--shadow-lifted)}
+.ui-page-admin .summary-label{color:var(--color-text-body);font-size:14px;font-weight:700}
+.ui-page-admin .summary-card.done .summary-number{color:var(--color-success)}.ui-page-admin .summary-card.abnormal .summary-number{color:var(--kfc-text)}
+.ui-page-admin .summary-refresh-btn{border-radius:var(--radius-surface);min-height:92px}
+/* 危險動作：紅字，不搶主按鈕 */
+.mui-danger.btn{background:color-mix(in oklab,var(--kfc) 7%,var(--color-surface-raised));color:var(--kfc-text)}
+.ui-page-admin .shift-purge-old-btn{font-size:13px}
+/* 欄位 */
+.ui-page-admin :is(.input,.select){min-height:44px;height:auto;text-align:center;color:var(--color-text-strong);font-size:16px;font-weight:600}
+.ui-page-admin .select{border:0;border-radius:var(--radius-control);text-align-last:center}
+.ui-page-admin .ops-area-hour{min-height:38px}
+.ui-page-admin .ui-filter-bar .select{width:auto;min-width:130px;min-height:38px}
+.ui-page-admin .employee-directory-card .select{width:auto;min-width:88px;min-height:38px}
+.ui-page-admin .ops-labor-grid output{border:0;background:var(--color-surface-inset);color:var(--color-text-strong)}
+.ui-page-admin .ops-labor-grid label:last-child output{background:linear-gradient(180deg,var(--color-ink-high),var(--color-ink-low));color:#fff}
+/* 表格：KFC 紅表頭 */
+.ui-page-admin .table{border:0;border-collapse:separate;border-spacing:0;background:var(--color-surface-raised);color:var(--color-text-strong);border-radius:10px}
+.ui-page-admin .table thead :is(th,tr){background:var(--kfc);color:#fff}
+.ui-page-admin .table thead th{border:0;font-weight:700;padding-block:10px}
+.ui-page-admin .table thead tr:first-child>th:first-child{border-start-start-radius:10px}.ui-page-admin .table thead tr:first-child>th:last-child{border-start-end-radius:10px}
+.ui-page-admin .table :is(tbody,tfoot) :is(th,td){border:0;border-bottom:1px solid var(--color-line-divider);color:var(--color-text-strong);font-variant-numeric:tabular-nums;vertical-align:middle}
+.ui-page-admin .table tbody tr:nth-child(even){background:color-mix(in oklab,var(--color-surface-inset) 55%,transparent)}
+.ui-page-admin .table tfoot :is(th,td){background:var(--color-surface-inset);font-weight:800}
+/* 狀態標籤 */
+.mui-dot{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.mui-dot::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--color-text-muted)}
+.mui-dot[data-tone=ok]::before{background:var(--color-success)}.mui-dot[data-tone=bad]::before{background:var(--kfc)}.mui-dot[data-tone=warn]::before{background:#d99100}
+.ui-page-admin :is(.status,.oil-status,.claim-pending-badge,.priority-badge,.survey-name,.health-title,.claim-panel-title):has(>.icon){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+:is(.modal-content,.ui-page-admin .ui-content,.us-page) .icon{width:18px;height:18px}
+.ui-page-admin .survey-name>.icon{color:var(--kfc-text)}
+/* 檔案上傳 */
+.ui-page-admin .us-picker{border-color:var(--kfc);color:var(--kfc-text);background:color-mix(in oklab,var(--kfc) 4%,transparent)}
+.ui-page-admin .us-picker b{display:inline-flex;align-items:center;gap:6px}
+.ui-page-admin :is(.us-types li,.us-item){border:0;background:var(--color-surface-inset);border-radius:10px}
+.ui-page-admin .survey-item{background:var(--color-surface-inset);color:var(--color-text-muted)}
+/* 目標值表頭置中 */
+.ui-page-analysis .table thead th{text-align:center}

@@ -1,7 +1,7 @@
 {
   "center": "995",
   "environment": "test",
-  "sourceCommit": "198518ed9095c9971ab7b910389cf1b2e85d44d2",
+  "sourceCommit": "8aabe2dec42eac27c6b2688c9c75fefb49a13134",
   "sourceDirty": true,
   "dryRun": false,
   "features": {
@@ -12,7 +12,7 @@
     "monthReplyGatewayReady": true,
     "archiveDedup": false
   },
-  "generatedAt": "2026-12-15T04:35:13.912Z",
+  "generatedAt": "2026-12-15T04:41:01.889Z",
   "files": [
     "admin.html",
     "analysis-dashboard.js",
@@ -29,6 +29,7 @@
     "index.html",
     "kpi-settings.js",
     "master-icons.js",
+    "master-ui-admin.js",
     "master-ui-kfc.css",
     "master-ui-sync.js",
     "master-ui.css",
